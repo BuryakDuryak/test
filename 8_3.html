@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TechStore - Minimalist Edition</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --dark: #0f172a;
+            --light: #f8fafc;
+            --accent: #f59e0b;
+            --sidebar-width: 300px;
+        }
+
+        /* 1. СТРУКТУРА GRID */
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            min-height: 100vh;
+            background-color: var(--light);
+            overflow-x: hidden;
+        }
+
+        * { box-sizing: border-box; }
+
+        /* 2. ШАПКА С БУРГЕРОМ */
+        header {
+            background: var(--dark);
+            color: white;
+            padding: 1rem 5%;
+            display: grid;
+            grid-template-columns: 1fr auto; /* Лого слева, бургер справа */
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo h2 { margin: 0; letter-spacing: 2px; }
+
+        /* Иконка бургера*/
+        .burger {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            cursor: pointer;
+            z-index: 1001; /* Поверх всего */
+            padding: 10px;
+        }
+
+        .burger span {
+            width: 30px;
+            height: 3px;
+            background: white;
+            transition: 0.4s;
+            border-radius: 2px;
+        }
+
+
+        /* 3. ВЫЕЗЖАЮЩЕЕ МЕНЮ (SIDEBAR) */
+        .nav-menu {
+            position: fixed;
+            top: 0;
+            right: calc(var(--sidebar-width) * -1); /* Прячем за правый край */
+            width: var(--sidebar-width);
+            height: 100vh;
+            background: var(--dark);
+            display: flex;
+            flex-direction: column;
+            padding: 100px 40px;
+            transition: 0.5s cubic-bezier(0.77,0.2,0.05,1.0);
+            box-shadow: -5px 0 15px rgba(0,0,0,0.3);
+            z-index: 1000;
+        }
+
+        .nav-menu.open {
+            right: 0; /* Выезжает */
+        }
+
+        .nav-menu a {
+            color: white;
+            text-decoration: none;
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+            font-weight: 300;
+            transition: 0.3s;
+            cursor: pointer;
+        }
+
+        .nav-menu a:hover { color: var(--accent); padding-left: 10px; }
+
+        /* Затемнение контента */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            z-index: 999;
+        }
+
+        .overlay.active { display: block; }
+
+        /* 4. КОНТЕНТ (GRID) */
+        main {
+            padding: 40px 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        section { display: none; animation: fadeIn 0.5s; }
+        section.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* СЕТКИ (GRID) ДЛЯ СТРАНИЦ */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: 0.3s;
+        }
+        .card:hover { transform: translateY(-5px); }
+
+        /* ФОРМА (GRID) */
+        .order-form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+        }
+
+        .full-width { grid-column: 1 / -1; }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            margin-top: 5px;
+        }
+
+        .btn-submit {
+            grid-column: 1 / -1;
+            padding: 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        /* 5. АДАПТИВНОСТЬ */
+        @media (max-width: 768px) {
+            .order-form { grid-template-columns: 1fr; }
+            :root { --sidebar-width: 100%; } /* Меню на весь экран для мобильных */
+        }
+
+        footer {
+            background: #eee;
+            text-align: center;
+            padding: 2rem;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="overlay" id="overlay"></div>
+
+    <header>
+        <div class="logo"><h2>TECHSTORE</h2></div>
+        <div class="burger" id="burger">
+            <span></span>
+            <span></span>
+            <span></span>
+        </div>
+    </header>
+
+    <nav class="nav-menu" id="nav-menu">
+        <a onclick="showPage('news')">Акции</a>
+        <a onclick="showPage('catalog')">Каталог</a>
+        <a onclick="showPage('order')">Оформить заказ</a>
+        <a onclick="showPage('contacts')">Контакты</a>
+    </nav>
+
+    <main>
+        <!-- АКЦИИ -->
+        <section id="news" class="active">
+            <h1>Акции и новости</h1>
+            <div class="grid-container">
+                <div class="card" style="border-top: 5px solid var(--accent);">
+                    <h3>Распродажа</h3>
+                    <p>Скидки до 70% на все аксессуары в этом месяце!</p>
+                </div>
+                <div class="card" style="border-top: 5px solid var(--primary);">
+                    <h3>Trade-in</h3>
+                    <p>Сдай старый ноутбук и получи выгоду до 30 000 ₽ на новый.</p>
+
+</div>
+            </div>
+        </section>
+
+        <!-- КАТАЛОГ -->
+        <section id="catalog">
+            <h1>Каталог товаров</h1>
+            <div class="grid-container">
+                <div class="card">
+                    <div style="font-size: 3rem; text-align: center;">💻</div>
+                    <h3>Pro Book 16</h3>
+                    <p>145 000 ₽</p>
+                </div>
+                <div class="card">
+                    <div style="font-size: 3rem; text-align: center;">🎧</div>
+                    <h3>Studio Sound X</h3>
+                    <p>12 000 ₽</p>
+                </div>
+                <div class="card">
+                    <div style="font-size: 3rem; text-align: center;">⌨️</div>
+                    <h3>Mechanical RGB</h3>
+                    <p>8 500 ₽</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- ФОРМА ЗАКАЗА -->
+        <section id="order">
+            <h1>Оформление заказа</h1>
+            <form class="order-form">
+                <div class="form-group">
+                    <label>Ваше имя</label>
+                    <input type="text" placeholder="Иван" required>
+                </div>
+                <div class="form-group">
+                    <label>Телефон</label>
+                    <input type="tel" placeholder="+7...">
+                </div>
+                <div class="form-group">
+                    <label>Категория товара</label>
+                    <select>
+                        <option>Компьютеры</option>
+                        <option>Аудио</option>
+                        <option>Периферия</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Дата самовывоза</label>
+                    <input type="date">
+                </div>
+                <div class="form-group full-width">
+                    <label>Дополнительные пожелания</label>
+                    <textarea rows="4"></textarea>
+                </div>
+                <div class="form-group full-width">
+                    <label><input type="checkbox"> Срочная доставка</label>
+                </div>
+                <button class="btn-submit">ОТПРАВИТЬ ЗАЯВКУ</button>
+            </form>
+        </section>
+
+        <!-- КОНТАКТЫ -->
+        <section id="contacts">
+            <h1>Наши контакты</h1>
+            <div class="grid-container" style="grid-template-columns: 1fr;">
+                <div class="card">
+                    <p>📍 <strong>Адрес:</strong> Центральный офис, ул. Куйбышева, 101</p>
+                    <p>📞 <strong>Телефон:</strong> +7 (922) 311-24-05</p>
+                    <p>📧 <strong>Email:</strong> sales@tech.store</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        const burger = document.getElementById('burger');
+        const menu = document.getElementById('nav-menu');
+        const overlay = document.getElementById('overlay');
+
+        // Открытие/закрытие меню
+        function toggleMenu() {
+            burger.classList.toggle('open');
+            menu.classList.toggle('open');
+            overlay.classList.toggle('active');
+        }
+
+        burger.addEventListener('click', toggleMenu);
+        overlay.addEventListener('click', toggleMenu);
+
+        // Переключение страниц
+        function showPage(pageId) {
+            // Убираем активный класс у всех секций
+            document.querySelectorAll('section').forEach(s => s.classList.remove('active'));
+            // Показываем нужную
+            document.getElementById(pageId).classList.add('active');
+            // Закрываем меню после выбора
+            toggleMenu();
+        }
+    </script>
+</body>
+</html>
